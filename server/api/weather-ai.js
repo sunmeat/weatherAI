@@ -55,7 +55,7 @@ export async function POST(request) {
         return fail(400, "INVALID_INPUT", "Некоректні дані прогнозу");
     }
 
-    const apiKey = process.env.DEPLOY_API_KEY;
+    const apiKey = process.env.KILO_API_KEY;
     log("config.checked", { apiKeyConfigured: Boolean(apiKey) });
     if (!apiKey) return fail(503, "KEY_MISSING", "API-ключ не налаштовано");
 

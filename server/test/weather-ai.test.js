@@ -17,9 +17,9 @@ test("invalid input", async () => {
 });
 
 test("AI response validation and Deploy model", async () => {
-    const previous = process.env.DEPLOY_API_KEY;
+    const previous = process.env.KILO_API_KEY;
     const original = globalThis.fetch;
-    process.env.DEPLOY_API_KEY = "test-only";
+    process.env.KILO_API_KEY = "test-only";
     try {
         const expected = { summary: "Вдягни шапку", wish: "Ти сонечко!", prediction: "Можлива гарна ідея", joke: "Вітер жартує" };
         globalThis.fetch = async (url, options) => {
@@ -46,7 +46,7 @@ test("AI response validation and Deploy model", async () => {
         assert.equal((await invalid.json()).code, "AI_INVALID_JSON");
     } finally {
         globalThis.fetch = original;
-        if (previous === undefined) delete process.env.DEPLOY_API_KEY;
-        else process.env.DEPLOY_API_KEY = previous;
+        if (previous === undefined) delete process.env.KILO_API_KEY;
+        else process.env.KILO_API_KEY = previous;
     }
 });
