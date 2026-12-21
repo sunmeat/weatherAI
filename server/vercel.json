@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/weather-ai.js": {
+      "maxDuration": 90
+    }
+  }
+}

@@ -5,6 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#F0F5FC"
+    android:fitsSystemWindows="true"
     android:fillViewport="true">
 
     <LinearLayout
@@ -16,7 +17,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="☀️ Прогноз погоди"
+            android:text="🌤 Weather AI"
             android:textSize="28sp"
             android:textStyle="bold"
             android:textColor="#172554"
@@ -45,7 +46,7 @@
             android:textColor="#FFFFFF"
             android:textAllCaps="false"
             android:textSize="16sp"
-            android:text="Отримати прогноз" />
+            android:text="✨ Отримати AI-прогноз" />
 
         <TextView
             android:id="@+id/textWeather"
@@ -58,6 +59,100 @@
             android:textColor="#172554"
             android:textSize="18sp"
             android:lineSpacingExtra="4dp" />
+
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="🌦 Погода словами та поради"
+            android:textStyle="bold"
+            android:textColor="#172554"
+            android:textSize="20sp"/>
+
+        <TextView
+            android:id="@+id/textSummary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="#FFFFFF"
+            android:padding="20dp"
+            android:text="Тут буде опис погоди від ШІ"
+            android:textColor="#334155"
+            android:textSize="17sp"
+            android:lineSpacingExtra="4dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="❤️ Побажання дня"
+            android:textStyle="bold"
+            android:textColor="#172554"
+            android:textSize="20sp"/>
+
+        <TextView
+            android:id="@+id/textWish"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="#FFF1F2"
+            android:padding="20dp"
+            android:text="Тут буде твій комплімент"
+            android:textColor="#9F1239"
+            android:textSize="17sp"
+            android:lineSpacingExtra="4dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="🔮 Жартівливе передбачення дня"
+            android:textStyle="bold"
+            android:textColor="#172554"
+            android:textSize="20sp"/>
+
+        <TextView
+            android:id="@+id/textPrediction"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="#F3E8FF"
+            android:padding="20dp"
+            android:text="Що цікавого станеться сьогодні?"
+            android:textColor="#6B21A8"
+            android:textSize="17sp"
+            android:lineSpacingExtra="4dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="😂 Жарт дня"
+            android:textStyle="bold"
+            android:textColor="#172554"
+            android:textSize="20sp"/>
+
+        <TextView
+            android:id="@+id/textJoke"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="#FEF3C7"
+            android:padding="20dp"
+            android:text="Погода — не привід сумувати!"
+            android:textColor="#92400E"
+            android:textSize="17sp"
+            android:lineSpacingExtra="4dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:gravity="center"
+            android:text="Weather by Open-Meteo · AI by Kilo"
+            android:textColor="#64748B"
+            android:textSize="12sp"/>
 
     </LinearLayout>
 
