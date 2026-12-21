@@ -20,9 +20,9 @@ import org.json.JSONException;
 
 public class MainActivity extends AppCompatActivity {
 
-    // Replace with the actual production URL after deploying server/ to Vercel.
+    // Production Vercel endpoint.
     private static final String SERVER_URL =
-            "https://weather-ai.vercel.app/api/weather-ai";
+            "https://weatherai-server.vercel.app/api/weather-ai";
 
     private EditText editCity;
     private TextView textSummary, textWish, textPrediction, textJoke;

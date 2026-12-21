@@ -8,7 +8,7 @@ Android-клієнт отримує координати та прогноз Ope
 2. Framework Preset: Other. Root Directory: server. Production Branch: master. Build Command та Output Directory залиште за замовчуванням.
 3. У Settings → Environment Variables додайте KILO_API_KEY (Production; Preview за потреби). Ключ отримайте на https://app.kilo.ai/profile. Не комітьте ключ.
 4. Deploy (або Redeploy після зміни змінних).
-5. Замініть SERVER_URL у MainActivity.java на фактичний HTTPS URL вашого деплою з шляхом /api/weather-ai. Синхронізуйте проєкт в Android Studio.
+5. Поточний production endpoint: https://weatherai-server.vercel.app/api/weather-ai. Він уже прописаний у MainActivity.java. Для іншого деплою змініть SERVER_URL. Синхронізуйте проєкт в Android Studio.
 
 ## Перевірка
 
