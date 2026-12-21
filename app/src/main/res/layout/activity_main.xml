@@ -30,6 +30,7 @@
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:hint="Введіть назву міста"
+            android:text="Одеса"
             android:textColor="#172554"
             android:textColorHint="#64748B"
             android:background="#FFFFFF"
@@ -150,7 +151,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:gravity="center"
-            android:text="Weather by Open-Meteo · AI by Kilo"
+            android:text="Weather by Open-Meteo · AI by Deploy.com"
             android:textColor="#64748B"
             android:textSize="12sp"/>
 
