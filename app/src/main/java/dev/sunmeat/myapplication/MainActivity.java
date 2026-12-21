@@ -2,6 +2,10 @@ package dev.sunmeat.myapplication;
 
 import android.os.Bundle;
 import android.net.Uri;
+import android.util.Log;
+import android.os.SystemClock;
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -10,6 +14,8 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
+import com.android.volley.VolleyError;
+import com.android.volley.NetworkResponse;
 import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.Volley;
@@ -24,6 +30,9 @@ public class MainActivity extends AppCompatActivity {
     private static final String SERVER_URL =
             "https://weatherai-server.vercel.app/api/weather-ai";
 
+    private static final String TAG = "WeatherAI";
+    private String requestId;
+    private long startedAt;
     private EditText editCity;
     private TextView textSummary, textWish, textPrediction, textJoke;
     private TextView textWeather;
@@ -53,6 +62,9 @@ public class MainActivity extends AppCompatActivity {
                 return;
             }
 
+            requestId = UUID.randomUUID().toString();
+            startedAt = SystemClock.elapsedRealtime();
+            Log.i(TAG, prefix() + "START city=" + city);
             buttonWeather.setEnabled(false);
             textWeather.setText("Завантаження...");
             setAIStatus("Очікування...");
@@ -68,6 +80,7 @@ public class MainActivity extends AppCompatActivity {
                 + "?name=" + Uri.encode(city)
                 + "&count=1&language=uk&format=json";
 
+        Log.d(TAG, prefix() + "GET geocoding " + url);
         JsonObjectRequest request = new JsonObjectRequest(
                 Request.Method.GET,
                 url,
@@ -75,6 +88,7 @@ public class MainActivity extends AppCompatActivity {
 
                 response -> {
                     try {
+                        Log.d(TAG, prefix() + "Geocoding response=" + response);
                         JSONArray results =
                                 response.optJSONArray("results");
 
@@ -98,14 +112,19 @@ public class MainActivity extends AppCompatActivity {
                         String country =
                                 location.optString("country");
 
+                        Log.i(TAG, prefix() + "Coordinates: " + latitude + ", " + longitude + " city=" + name);
                         getWeather(latitude, longitude, name, country);
 
                     } catch (JSONException e) {
+                        Log.e(TAG, prefix() + "Geocoding JSON error", e);
                         showError("Помилка обробки JSON");
                     }
                 },
 
-                error -> showError("Помилка пошуку міста")
+                error -> {
+                    logNetworkError("geocoding", error);
+                    showError("Помилка пошуку міста");
+                }
         );
 
         queue.add(request);
@@ -130,6 +149,7 @@ public class MainActivity extends AppCompatActivity {
                 + "&timezone=auto"
                 + "&forecast_days=2";
 
+        Log.d(TAG, prefix() + "GET forecast " + url);
         JsonObjectRequest request = new JsonObjectRequest(
                 Request.Method.GET,
                 url,
@@ -137,6 +157,7 @@ public class MainActivity extends AppCompatActivity {
 
                 response -> {
                     try {
+                        Log.d(TAG, prefix() + "Forecast response=" + response);
                         JSONObject current =
                                 response.getJSONObject("current");
 
@@ -196,11 +217,15 @@ public class MainActivity extends AppCompatActivity {
                         getAIWeather(city + ", " + country, result);
 
                     } catch (JSONException e) {
+                        Log.e(TAG, prefix() + "Forecast JSON error", e);
                         showError("Помилка обробки прогнозу");
                     }
                 },
 
-                error -> showError("Не вдалося отримати прогноз")
+                error -> {
+                    logNetworkError("forecast", error);
+                    showError("Не вдалося отримати прогноз");
+                }
         );
 
         request.setShouldCache(false);
@@ -216,17 +241,21 @@ public class MainActivity extends AppCompatActivity {
 
         JSONObject body = new JSONObject();
         try {
+            body.put("requestId", requestId);
             body.put("city", city);
             body.put("weather", weather);
         } catch (JSONException e) {
-            showAIError();
+            Log.e(TAG, prefix() + "POST JSON construction failed", e);
+            showAIError("Помилка формування запиту");
             return;
         }
 
+        Log.d(TAG, prefix() + "POST " + SERVER_URL + " body=" + body);
         JsonObjectRequest request = new JsonObjectRequest(
                 Request.Method.POST, SERVER_URL, body,
                 response -> {
                     try {
+                        Log.d(TAG, prefix() + "AI response=" + response);
                         String summary = response.getString("summary");
                         String wish = response.getString("wish");
                         String prediction = response.getString("prediction");
@@ -236,12 +265,17 @@ public class MainActivity extends AppCompatActivity {
                         textWish.setText(wish);
                         textPrediction.setText(prediction);
                         textJoke.setText(joke);
+                        Log.i(TAG, prefix() + "SUCCESS: all 4 AI blocks received");
                         buttonWeather.setEnabled(true);
                     } catch (JSONException e) {
-                        showAIError();
+                        Log.e(TAG, prefix() + "AI JSON error", e);
+                        showAIError("Некоректна відповідь ШІ");
                     }
                 },
-                error -> showAIError()
+                error -> {
+                    String details = logNetworkError("weather-ai", error);
+                    showAIError(details);
+                }
         );
         request.setRetryPolicy(new DefaultRetryPolicy(100000, 0, 1.0f));
         request.setShouldCache(false);
@@ -279,9 +313,41 @@ public class MainActivity extends AppCompatActivity {
         textJoke.setText(message);
     }
 
-    private void showAIError() {
+    private String prefix() {
+        return "[" + requestId + " +" + (SystemClock.elapsedRealtime() - startedAt) + "ms] ";
+    }
+
+    private String logNetworkError(String stage, VolleyError error) {
+        NetworkResponse response = error.networkResponse;
+        if (response == null) {
+            Log.e(TAG, prefix() + stage + " network error: " + error.getClass().getSimpleName(), error);
+            return "Помилка мережі: " + error.getClass().getSimpleName();
+        }
+        String raw = response.data == null ? "" : new String(response.data, StandardCharsets.UTF_8);
+        String vercelId = "";
+        if (response.headers != null) {
+            for (String name : response.headers.keySet()) {
+                if ("x-vercel-id".equalsIgnoreCase(name)) vercelId = response.headers.get(name);
+            }
+        }
+        Log.e(TAG, prefix() + stage + " HTTP " + response.statusCode
+                + " vercelId=" + vercelId + " body=" + raw, error);
+        String detail = "HTTP " + response.statusCode;
+        try {
+            JSONObject data = new JSONObject(raw);
+            detail += ": " + data.optString("error", "");
+            String code = data.optString("code");
+            if (!code.isEmpty()) detail += " (" + code + ")";
+        } catch (JSONException ignored) {
+            // Non-JSON response, raw body is available in Logcat.
+        }
+        return detail;
+    }
+
+    private void showAIError(String details) {
         setAIStatus("—");
-        textSummary.setText("ШІ тимчасово недоступний. Спробуйте ще раз.");
+        textSummary.setText("ШІ тимчасово недоступний.\n" + details
+                + "\nID: " + requestId);
         buttonWeather.setEnabled(true);
     }
 

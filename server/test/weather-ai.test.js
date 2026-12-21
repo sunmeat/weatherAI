@@ -29,9 +29,20 @@ test("AI response validation and free model", async () => {
         };
         const res = await POST(request({ city: "Одеса", weather: "Холодно" }));
         assert.equal(res.status, 200);
-        assert.deepEqual(await res.json(), expected);
+        const { requestId, ...actual } = await res.json();
+        assert.match(requestId, /^[a-f0-9-]{36}$/i);
+        assert.deepEqual(actual, expected);
         globalThis.fetch = async () => Response.json({ choices: [{ message: { content: "{}" } }] });
-        assert.equal((await POST(request({ city: "Одеса", weather: "Холодно" }))).status, 502);
+        const incomplete = await POST(request({ city: "Одеса", weather: "Холодно" }));
+        assert.equal(incomplete.status, 502);
+        assert.equal((await incomplete.json()).code, "AI_INCOMPLETE");
+        globalThis.fetch = async () => Response.json({ error: { message: "rate limit" } }, { status: 429 });
+        const limited = await POST(request({ city: "Одеса", weather: "Холодно" }));
+        assert.equal(limited.status, 429);
+        assert.equal((await limited.json()).code, "KILO_HTTP_429");
+        globalThis.fetch = async () => Response.json({ choices: [{ message: { content: "not JSON" } }] });
+        const invalid = await POST(request({ city: "Одеса", weather: "Холодно" }));
+        assert.equal((await invalid.json()).code, "AI_INVALID_JSON");
     } finally {
         globalThis.fetch = original;
         if (previous === undefined) delete process.env.KILO_API_KEY;
